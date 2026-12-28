@@ -56,12 +56,18 @@ func WhenGeneratingMocksBeforeEach(
 
 // expectGeneration captures the targets handed to the batch generator and
 // drains its updates through the progress reporter.
-func (s *WhenGeneratingMocksTestingSuite) expectGeneration(progressErr error) *[]models.MockTarget {
+func (s *WhenGeneratingMocksTestingSuite) expectGeneration(
+	progressErr error,
+	updatesSent ...models.ProgressUpdate,
+) *[]models.MockTarget {
 	generated := new([]models.MockTarget)
 	s.mockMockBatchGenerator.EXPECT().
 		Generate(gomock.Any(), gomock.Any()).
 		DoAndReturn(func(targets []models.MockTarget, updates chan<- models.ProgressUpdate) {
 			*generated = targets
+			for _, update := range updatesSent {
+				updates <- update
+			}
 			close(updates)
 		})
 	s.mockProgressReporter.EXPECT().
@@ -353,6 +359,29 @@ func TestWhenGeneratingMocks(t *testing.T) {
 			suite.expectGeneration(progressErr)
 
 			assert.ErrorIs(t, suite.sut.Execute(), progressErr)
+		})
+	})
+
+	t.Run("Given a mock that fails to generate", func(t *testing.T) {
+		t.Parallel()
+
+		t.Run("Should return an error naming the failed mock and its cause", func(t *testing.T) {
+			t.Parallel()
+
+			suite := WhenGeneratingMocksBeforeEach(
+				t,
+				settings.NewGenerationSettings("src", "out"),
+				settings.NewInteractionSettings(true, true),
+			)
+			suite.mockInterfaceFinder.EXPECT().Find("src").Return(foundInterfaces, nil)
+			suite.expectDefaultPaths()
+			suite.expectGeneration(
+				nil,
+				models.ProgressUpdate{Name: "Alpha", SourcePath: "src/a.go"},
+				models.ProgressUpdate{Name: "Beta", SourcePath: "src/b.go", Err: errors.New("mockgen missing")},
+			)
+
+			assert.EqualError(t, suite.sut.Execute(), "1 of 2 mocks failed:\nBeta (src/b.go): mockgen missing")
 		})
 	})
 }
