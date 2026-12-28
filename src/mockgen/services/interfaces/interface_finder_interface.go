@@ -1,6 +1,8 @@
 package interfaces
 
+import "github.com/FournyP/deepsearch-mockgen-cli/src/mockgen/models"
+
 type InterfaceFinderInterface interface {
-	// Find returns every interface declared under root, keyed by name, with its source file path.
-	Find(root string) (map[string]string, error)
+	// Find returns every interface declared under root, sorted by name then source path.
+	Find(root string) ([]models.InterfaceDeclaration, error)
 }

@@ -2,10 +2,10 @@ package services
 
 import (
 	"errors"
-	"sort"
 
 	"charm.land/bubbles/v2/list"
 	tea "charm.land/bubbletea/v2"
+	mockgen_models "github.com/FournyP/deepsearch-mockgen-cli/src/mockgen/models"
 	tui_models "github.com/FournyP/deepsearch-mockgen-cli/src/mockgen_tui/models"
 )
 
@@ -15,16 +15,12 @@ func NewInterfaceSelector() *InterfaceSelector {
 	return &InterfaceSelector{}
 }
 
-func (s *InterfaceSelector) Select(interfaces map[string]string) ([]string, error) {
-	names := make([]string, 0, len(interfaces))
-	for name := range interfaces {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-
-	items := make([]list.Item, 0, len(names))
-	for _, name := range names {
-		items = append(items, tui_models.InterfaceItem{Name: name, Path: interfaces[name]})
+func (s *InterfaceSelector) Select(
+	declarations []mockgen_models.InterfaceDeclaration,
+) ([]mockgen_models.InterfaceDeclaration, error) {
+	items := make([]list.Item, 0, len(declarations))
+	for _, declaration := range declarations {
+		items = append(items, tui_models.InterfaceItem{Name: declaration.Name, Path: declaration.SourcePath})
 	}
 
 	final, err := tea.NewProgram(tui_models.NewInterfaceSelectorModel(items)).Run()
@@ -39,5 +35,5 @@ func (s *InterfaceSelector) Select(interfaces map[string]string) ([]string, erro
 	if model.Cancelled {
 		return nil, errors.New("cancelled")
 	}
-	return model.SelectedNames(), nil
+	return model.SelectedInterfaces(), nil
 }

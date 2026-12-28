@@ -1,6 +1,7 @@
 package services
 
 import (
+	"fmt"
 	"path/filepath"
 	"runtime"
 	"sync"
@@ -53,10 +54,20 @@ func (g *MockBatchGenerator) generateGroup(
 ) {
 	for _, target := range group {
 		updates <- models.ProgressUpdate{
-			Name: target.InterfaceName,
-			Err:  g.mockGenerator.Generate(target),
+			Name:       target.InterfaceName,
+			SourcePath: target.SourcePath,
+			Err:        g.generateInGroup(target, group[0].SourcePath),
 		}
 	}
+}
+
+// generateInGroup refuses a target from another source file than the group's
+// first one: mockgen would overwrite the mocks already written there.
+func (g *MockBatchGenerator) generateInGroup(target models.MockTarget, groupSourcePath string) error {
+	if target.SourcePath != groupSourcePath {
+		return fmt.Errorf("same mock path as %s", groupSourcePath)
+	}
+	return g.mockGenerator.Generate(target)
 }
 
 // groupByMockPath groups targets writing the same file, keeping first-seen order.

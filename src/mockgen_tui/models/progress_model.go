@@ -47,7 +47,7 @@ func (m ProgressModel) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 		m.done++
 		m.current = update.Name
 		if update.Err != nil {
-			m.lines = append(m.lines, fmt.Sprintf("%s: failed (%v)", update.Name, update.Err))
+			m.lines = append(m.lines, fmt.Sprintf("%s (%s): failed (%v)", update.Name, update.SourcePath, update.Err))
 		}
 		animation := (&m.bar).SetPercent(float64(m.done) / float64(m.total))
 		return m, tea.Batch(animation, m.listen())

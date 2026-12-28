@@ -68,6 +68,22 @@ func TestWhenGeneratingAMock(t *testing.T) {
 		})
 	})
 
+	t.Run("Given a target with excluded interfaces", func(t *testing.T) {
+		t.Run("Should ask mockgen to leave them out", func(t *testing.T) {
+			suite := WhenGeneratingAMockBeforeEach(t, "0")
+
+			err := suite.sut.Generate(models.MockTarget{
+				InterfaceName:      "Saver",
+				SourcePath:         "src/pkg/saver.go",
+				MockPath:           suite.root + "/out/saver_mock.go",
+				ExcludedInterfaces: []string{"Reader", "Writer"},
+			})
+
+			require.NoError(t, err)
+			assert.Contains(t, suite.recordedArgs(t), "-exclude_interfaces=Reader,Writer")
+		})
+	})
+
 	t.Run("Given a failing mockgen run", func(t *testing.T) {
 		t.Run("Should wrap the failure", func(t *testing.T) {
 			suite := WhenGeneratingAMockBeforeEach(t, "1")

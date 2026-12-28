@@ -30,14 +30,16 @@ func (g *MockGenerator) Generate(target models.MockTarget) error {
 		return fmt.Errorf("failed to create directory: %w", err)
 	}
 
-	cmd := exec.Command(
-		mockgenBinary,
-		"-source="+target.SourcePath,
-		"-destination="+target.MockPath,
-		"-package="+packageName(segments),
-	)
+	args := []string{
+		"-source=" + target.SourcePath,
+		"-destination=" + target.MockPath,
+		"-package=" + packageName(segments),
+	}
+	if len(target.ExcludedInterfaces) > 0 {
+		args = append(args, "-exclude_interfaces="+strings.Join(target.ExcludedInterfaces, ","))
+	}
 
-	if err := cmd.Run(); err != nil {
+	if err := exec.Command(mockgenBinary, args...).Run(); err != nil {
 		return fmt.Errorf("mockgen execution failed: %w", err)
 	}
 	return nil

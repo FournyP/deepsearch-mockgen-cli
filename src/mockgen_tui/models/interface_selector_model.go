@@ -3,6 +3,7 @@ package models
 import (
 	"charm.land/bubbles/v2/list"
 	tea "charm.land/bubbletea/v2"
+	mockgen_models "github.com/FournyP/deepsearch-mockgen-cli/src/mockgen/models"
 )
 
 const reservedHeight = 6
@@ -61,15 +62,15 @@ func (m InterfaceSelectorModel) View() tea.View {
 		"\n\n[Space] toggle | [Enter] confirm selection | [Q] quit\n")
 }
 
-// SelectedNames returns the names of the toggled interfaces.
-func (m InterfaceSelectorModel) SelectedNames() []string {
-	names := make([]string, 0)
+// SelectedInterfaces returns the toggled interfaces, in display order.
+func (m InterfaceSelectorModel) SelectedInterfaces() []mockgen_models.InterfaceDeclaration {
+	selected := make([]mockgen_models.InterfaceDeclaration, 0)
 	for _, item := range m.list.Items() {
 		if typed, ok := item.(InterfaceItem); ok && typed.Selected {
-			names = append(names, typed.Name)
+			selected = append(selected, mockgen_models.InterfaceDeclaration{Name: typed.Name, SourcePath: typed.Path})
 		}
 	}
-	return names
+	return selected
 }
 
 func (m *InterfaceSelectorModel) applyStyles(isDark bool) {
