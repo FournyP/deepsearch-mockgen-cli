@@ -2,10 +2,12 @@ package services
 
 import (
 	"errors"
+	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -21,25 +23,33 @@ func NewInterfaceFinder() *InterfaceFinder {
 	return &InterfaceFinder{}
 }
 
-func (f *InterfaceFinder) Find(root string) ([]models.InterfaceDeclaration, error) {
+func (f *InterfaceFinder) Find(root string, excludedPaths []string) ([]models.InterfaceDeclaration, error) {
 	found := make([]models.InterfaceDeclaration, 0)
 	var parseErrs []error
 
-	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
+	err := filepath.Walk(root, func(filePath string, info os.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
-		if info.IsDir() || !isSourceFile(info.Name()) {
+
+		excluded, err := isExcluded(root, filePath, excludedPaths)
+		if err != nil {
+			return err
+		}
+		if excluded && info.IsDir() {
+			return filepath.SkipDir
+		}
+		if excluded || info.IsDir() || !isSourceFile(info.Name()) {
 			return nil
 		}
 
-		file, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.SkipObjectResolution)
+		file, err := parser.ParseFile(token.NewFileSet(), filePath, nil, parser.SkipObjectResolution)
 		if err != nil {
 			parseErrs = append(parseErrs, err)
 			return nil
 		}
 
-		found = append(found, declaredInterfaces(file, path)...)
+		found = append(found, declaredInterfaces(file, filePath)...)
 		return nil
 	})
 	if err := errors.Join(append(parseErrs, err)...); err != nil {
@@ -54,6 +64,34 @@ func (f *InterfaceFinder) Find(root string) ([]models.InterfaceDeclaration, erro
 	})
 
 	return found, nil
+}
+
+func isExcluded(root, filePath string, patterns []string) (bool, error) {
+	relativePath, err := filepath.Rel(root, filePath)
+	if err != nil {
+		return false, err
+	}
+	relativePath = filepath.ToSlash(relativePath)
+	if relativePath == "." {
+		return false, nil
+	}
+
+	for _, pattern := range patterns {
+		pattern = path.Clean(pattern)
+		name := relativePath
+		if !strings.Contains(pattern, "/") {
+			name = path.Base(relativePath)
+		}
+
+		matched, err := path.Match(pattern, name)
+		if err != nil {
+			return false, fmt.Errorf("exclude %q: %w", pattern, err)
+		}
+		if matched {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 func isSourceFile(name string) bool {

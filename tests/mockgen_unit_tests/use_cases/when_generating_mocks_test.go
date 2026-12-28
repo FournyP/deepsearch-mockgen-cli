@@ -103,14 +103,14 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("", ""),
+				settings.NewGenerationSettings("", "", nil),
 				settings.NewInteractionSettings(true, true),
 			)
 			gomock.InOrder(
 				suite.mockPrompter.EXPECT().Prompt("Enter the search directory:", "").Return("src", nil),
 				suite.mockPrompter.EXPECT().Prompt("Enter the output directory:", "").Return("out", nil),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return([]models.InterfaceDeclaration{}, nil)
+			suite.mockInterfaceFinder.EXPECT().Find("src", nil).Return([]models.InterfaceDeclaration{}, nil)
 			suite.mockMockgenReporter.EXPECT().NoInterfacesFound()
 
 			require.NoError(t, suite.sut.Execute())
@@ -121,7 +121,7 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("", "out"),
+				settings.NewGenerationSettings("", "out", nil),
 				settings.NewInteractionSettings(true, true),
 			)
 			suite.mockPrompter.EXPECT().Prompt(gomock.Any(), gomock.Any()).Return("", errors.New("cancelled"))
@@ -138,10 +138,10 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("src", "out"),
+				settings.NewGenerationSettings("src", "out", nil),
 				settings.NewInteractionSettings(false, false),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return([]models.InterfaceDeclaration{}, nil)
+			suite.mockInterfaceFinder.EXPECT().Find("src", nil).Return([]models.InterfaceDeclaration{}, nil)
 			suite.mockMockgenReporter.EXPECT().NoInterfacesFound()
 
 			require.NoError(t, suite.sut.Execute())
@@ -156,12 +156,30 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("src", "out"),
+				settings.NewGenerationSettings("src", "out", nil),
 				settings.NewInteractionSettings(false, false),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return(nil, errors.New("broken"))
+			suite.mockInterfaceFinder.EXPECT().Find("src", nil).Return(nil, errors.New("broken"))
 
 			assert.ErrorContains(t, suite.sut.Execute(), "broken")
+		})
+	})
+
+	t.Run("Given excluded paths", func(t *testing.T) {
+		t.Parallel()
+
+		t.Run("Should pass them to the interface search", func(t *testing.T) {
+			t.Parallel()
+
+			suite := WhenGeneratingMocksBeforeEach(
+				t,
+				settings.NewGenerationSettings("src", "out", []string{"clients"}),
+				settings.NewInteractionSettings(true, true),
+			)
+			suite.mockInterfaceFinder.EXPECT().Find("src", []string{"clients"}).Return(nil, nil)
+			suite.mockMockgenReporter.EXPECT().NoInterfacesFound()
+
+			require.NoError(t, suite.sut.Execute())
 		})
 	})
 
@@ -173,10 +191,10 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("src", "out"),
+				settings.NewGenerationSettings("src", "out", nil),
 				settings.NewInteractionSettings(true, true),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return(foundInterfaces, nil)
+			suite.mockInterfaceFinder.EXPECT().Find("src", nil).Return(foundInterfaces, nil)
 			suite.expectDefaultPaths()
 			generated := suite.expectGeneration(nil)
 
@@ -196,10 +214,10 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("src", "out"),
+				settings.NewGenerationSettings("src", "out", nil),
 				settings.NewInteractionSettings(true, true),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return([]models.InterfaceDeclaration{
+			suite.mockInterfaceFinder.EXPECT().Find("src", nil).Return([]models.InterfaceDeclaration{
 				{Name: "Saver", SourcePath: "src/a/a.go"},
 				{Name: "Saver", SourcePath: "src/b/b.go"},
 			}, nil)
@@ -229,10 +247,10 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("src", "out"),
+				settings.NewGenerationSettings("src", "out", nil),
 				settings.NewInteractionSettings(true, true),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return(declarations, nil)
+			suite.mockInterfaceFinder.EXPECT().Find("src", nil).Return(declarations, nil)
 			suite.expectDefaultPaths()
 			generated := suite.expectGeneration(nil)
 
@@ -249,10 +267,10 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("src", "out"),
+				settings.NewGenerationSettings("src", "out", nil),
 				settings.NewInteractionSettings(true, false),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return(declarations[:2], nil)
+			suite.mockInterfaceFinder.EXPECT().Find("src", nil).Return(declarations[:2], nil)
 			suite.expectDefaultPaths()
 			gomock.InOrder(
 				suite.mockPrompter.EXPECT().Prompt(gomock.Any(), gomock.Any()).Return("out/both_mock.go", nil),
@@ -272,10 +290,10 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("src", "out"),
+				settings.NewGenerationSettings("src", "out", nil),
 				settings.NewInteractionSettings(false, true),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return(declarations, nil)
+			suite.mockInterfaceFinder.EXPECT().Find("src", nil).Return(declarations, nil)
 			suite.mockInterfaceSelector.EXPECT().Select(declarations).Return(declarations[:1], nil)
 			suite.expectDefaultPaths()
 			generated := suite.expectGeneration(nil)
@@ -295,10 +313,10 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("src", "out"),
+				settings.NewGenerationSettings("src", "out", nil),
 				settings.NewInteractionSettings(true, true),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return([]models.InterfaceDeclaration{
+			suite.mockInterfaceFinder.EXPECT().Find("src", nil).Return([]models.InterfaceDeclaration{
 				{Name: "Alpha", SourcePath: "src/a.go"},
 				{Name: "Key", SourcePath: "src/a.go", IsConstraint: true},
 			}, nil)
@@ -320,10 +338,10 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("src", "out"),
+				settings.NewGenerationSettings("src", "out", nil),
 				settings.NewInteractionSettings(false, false),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return(foundInterfaces, nil)
+			suite.mockInterfaceFinder.EXPECT().Find("src", nil).Return(foundInterfaces, nil)
 			suite.mockInterfaceSelector.EXPECT().Select(foundInterfaces).Return([]models.InterfaceDeclaration{{Name: "Beta", SourcePath: "src/b.go"}}, nil)
 			suite.expectDefaultPaths()
 			suite.mockPrompter.EXPECT().
@@ -342,10 +360,10 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("src", "out"),
+				settings.NewGenerationSettings("src", "out", nil),
 				settings.NewInteractionSettings(false, false),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return(foundInterfaces, nil)
+			suite.mockInterfaceFinder.EXPECT().Find("src", nil).Return(foundInterfaces, nil)
 			suite.mockInterfaceSelector.EXPECT().Select(foundInterfaces).Return(nil, errors.New("cancelled"))
 
 			assert.ErrorContains(t, suite.sut.Execute(), "cancelled")
@@ -356,10 +374,10 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("src", "out"),
+				settings.NewGenerationSettings("src", "out", nil),
 				settings.NewInteractionSettings(true, false),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return(foundInterfaces, nil)
+			suite.mockInterfaceFinder.EXPECT().Find("src", nil).Return(foundInterfaces, nil)
 			suite.expectDefaultPaths()
 			suite.mockPrompter.EXPECT().Prompt(gomock.Any(), gomock.Any()).Return("", errors.New("cancelled"))
 
@@ -375,10 +393,10 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("src", "out"),
+				settings.NewGenerationSettings("src", "out", nil),
 				settings.NewInteractionSettings(true, true),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return(foundInterfaces, nil)
+			suite.mockInterfaceFinder.EXPECT().Find("src", nil).Return(foundInterfaces, nil)
 			suite.expectDefaultPaths()
 			progressErr := errors.New("no tty")
 			suite.expectGeneration(progressErr)
@@ -395,10 +413,10 @@ func TestWhenGeneratingMocks(t *testing.T) {
 
 			suite := WhenGeneratingMocksBeforeEach(
 				t,
-				settings.NewGenerationSettings("src", "out"),
+				settings.NewGenerationSettings("src", "out", nil),
 				settings.NewInteractionSettings(true, true),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return(foundInterfaces, nil)
+			suite.mockInterfaceFinder.EXPECT().Find("src", nil).Return(foundInterfaces, nil)
 			suite.expectDefaultPaths()
 			suite.expectGeneration(
 				nil,

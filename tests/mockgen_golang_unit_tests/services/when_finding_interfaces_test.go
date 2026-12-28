@@ -41,7 +41,7 @@ func TestWhenFindingInterfaces(t *testing.T) {
 			first := suite.writeFile(t, "pkg/llm.go", "package pkg\ntype Saver interface{ Save() }\ntype Model struct{}\n")
 			second := suite.writeFile(t, "pkg/sub/http.go", "package sub\ntype (\n\tHTTPClient interface{ Do() }\n\tReader interface{ Read() }\n)\n")
 
-			found, err := suite.sut.Find(suite.root)
+			found, err := suite.sut.Find(suite.root, nil)
 
 			require.NoError(t, err)
 			assert.Equal(t, []models.InterfaceDeclaration{
@@ -58,7 +58,7 @@ func TestWhenFindingInterfaces(t *testing.T) {
 			suite.writeFile(t, "pkg/llm_test.go", "package pkg\ntype Tested interface{ T() }\n")
 			suite.writeFile(t, "pkg/notes.txt", "type Text interface{}\n")
 
-			found, err := suite.sut.Find(suite.root)
+			found, err := suite.sut.Find(suite.root, nil)
 
 			require.NoError(t, err)
 			assert.Empty(t, found)
@@ -79,7 +79,7 @@ type Key interface{ comparable; Id() string }
 type Store[K comparable] interface{ Get() K }
 `)
 
-			found, err := suite.sut.Find(suite.root)
+			found, err := suite.sut.Find(suite.root, nil)
 
 			require.NoError(t, err)
 			assert.Equal(t, []models.InterfaceDeclaration{
@@ -102,13 +102,59 @@ type Store[K comparable] interface{ Get() K }
 			second := suite.writeFile(t, "a/saver.go", "package a\ntype Saver interface{ Save() }\n")
 			first := suite.writeFile(t, "a-b/saver.go", "package b\ntype Saver interface{ Save() }\n")
 
-			found, err := suite.sut.Find(suite.root)
+			found, err := suite.sut.Find(suite.root, nil)
 
 			require.NoError(t, err)
 			assert.Equal(t, []models.InterfaceDeclaration{
 				{Name: "Saver", SourcePath: first},
 				{Name: "Saver", SourcePath: second},
 			}, found)
+		})
+	})
+
+	t.Run("Given excluded paths", func(t *testing.T) {
+		t.Parallel()
+
+		for name, testCase := range map[string]struct {
+			pattern string
+			kept    []string
+		}{
+			"Should skip files with a matching name at any depth":        {"*.gen.go", []string{"Api", "Root"}},
+			"Should skip directories with a matching name at any depth":  {"clients", []string{"Root"}},
+			"Should skip directories when the pattern ends with a slash": {"clients/", []string{"Root"}},
+			"Should skip a path relative to the search directory":        {"http/clients/", []string{"Root"}},
+			"Should keep a path that only matches from a sub directory":  {"clients/api.go", []string{"Api", "Gen", "Root"}},
+			"Should keep the search directory when its own name matches": {"src", []string{"Api", "Gen", "Root"}},
+		} {
+			t.Run(name, func(t *testing.T) {
+				t.Parallel()
+
+				suite := WhenFindingInterfacesBeforeEach(t)
+				suite.writeFile(t, "src/root.go", "package src\ntype Root interface{ R() }\n")
+				suite.writeFile(t, "src/http/clients/api.go", "package clients\ntype Api interface{ A() }\n")
+				suite.writeFile(t, "src/http/clients/api.gen.go", "package clients\ntype Gen interface{ G() }\n")
+
+				found, err := suite.sut.Find(filepath.Join(suite.root, "src"), []string{testCase.pattern})
+
+				require.NoError(t, err)
+				names := make([]string, 0, len(found))
+				for _, declaration := range found {
+					names = append(names, declaration.Name)
+				}
+				assert.Equal(t, testCase.kept, names)
+			})
+		}
+
+		t.Run("Should not fail on an excluded file that is unparsable", func(t *testing.T) {
+			t.Parallel()
+
+			suite := WhenFindingInterfacesBeforeEach(t)
+			suite.writeFile(t, "testdata/broken.go", "not go\n")
+
+			found, err := suite.sut.Find(suite.root, []string{"testdata"})
+
+			require.NoError(t, err)
+			assert.Empty(t, found)
 		})
 	})
 
@@ -120,7 +166,7 @@ type Store[K comparable] interface{ Get() K }
 
 			suite := WhenFindingInterfacesBeforeEach(t)
 
-			_, err := suite.sut.Find(filepath.Join(suite.root, "missing"))
+			_, err := suite.sut.Find(filepath.Join(suite.root, "missing"), nil)
 
 			assert.ErrorIs(t, err, os.ErrNotExist)
 		})
@@ -136,7 +182,7 @@ type Store[K comparable] interface{ Get() K }
 			first := suite.writeFile(t, "pkg/a.go", "package pkg\ntype Broken interface{\n")
 			second := suite.writeFile(t, "pkg/b.go", "not go\n")
 
-			_, err := suite.sut.Find(suite.root)
+			_, err := suite.sut.Find(suite.root, nil)
 
 			assert.ErrorContains(t, err, first)
 			assert.ErrorContains(t, err, second)

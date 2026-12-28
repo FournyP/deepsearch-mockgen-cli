@@ -36,10 +36,16 @@ func TestWhenConfiguringTheContainer(t *testing.T) {
 		t.Run("Should accept both short and long flags", func(t *testing.T) {
 			t.Parallel()
 
-			short := flags.Parse("deepsearch-mockgen-cli", []string{"-S", "src", "-O", "out", "-A", "-P"})
-			long := flags.Parse("deepsearch-mockgen-cli", []string{"--search", "src", "--output", "out", "--all", "--skip-path-prompt"})
+			short := flags.Parse("deepsearch-mockgen-cli", []string{"-S", "src", "-O", "out", "-A", "-P", "-E", "a", "-E", "b"})
+			long := flags.Parse("deepsearch-mockgen-cli", []string{"--search", "src", "--output", "out", "--all", "--skip-path-prompt", "--exclude", "a", "--exclude", "b"})
 
-			expected := &flags.MockgenFlags{SearchDir: "src", OutputDir: "out", AcceptAll: true, SkipPathPrompt: true}
+			expected := &flags.MockgenFlags{
+				SearchDir:      "src",
+				OutputDir:      "out",
+				AcceptAll:      true,
+				SkipPathPrompt: true,
+				ExcludedPaths:  []string{"a", "b"},
+			}
 			assert.Equal(t, expected, short)
 			assert.Equal(t, expected, long)
 		})

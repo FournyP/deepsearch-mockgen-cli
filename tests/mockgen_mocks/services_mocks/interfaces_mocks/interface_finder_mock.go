@@ -41,16 +41,16 @@ func (m *MockInterfaceFinderInterface) EXPECT() *MockInterfaceFinderInterfaceMoc
 }
 
 // Find mocks base method.
-func (m *MockInterfaceFinderInterface) Find(root string) ([]models.InterfaceDeclaration, error) {
+func (m *MockInterfaceFinderInterface) Find(root string, excludedPaths []string) ([]models.InterfaceDeclaration, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Find", root)
+	ret := m.ctrl.Call(m, "Find", root, excludedPaths)
 	ret0, _ := ret[0].([]models.InterfaceDeclaration)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Find indicates an expected call of Find.
-func (mr *MockInterfaceFinderInterfaceMockRecorder) Find(root any) *gomock.Call {
+func (mr *MockInterfaceFinderInterfaceMockRecorder) Find(root, excludedPaths any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Find", reflect.TypeOf((*MockInterfaceFinderInterface)(nil).Find), root)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Find", reflect.TypeOf((*MockInterfaceFinderInterface)(nil).Find), root, excludedPaths)
 }

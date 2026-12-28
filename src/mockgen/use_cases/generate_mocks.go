@@ -63,7 +63,7 @@ func (u *GenerateMocks) Execute() error {
 		return err
 	}
 
-	found, err := u.interfaceFinder.Find(searchDir)
+	found, err := u.interfaceFinder.Find(searchDir, u.generationSettings.ExcludedPaths)
 	if err != nil {
 		return err
 	}
