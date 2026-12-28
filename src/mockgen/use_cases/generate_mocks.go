@@ -82,8 +82,7 @@ func (u *GenerateMocks) Execute() error {
 		return err
 	}
 
-	u.generate(targets)
-	return nil
+	return u.generate(targets)
 }
 
 // resolveDir prompts for a directory when none was given on the command line.
@@ -161,12 +160,13 @@ func (u *GenerateMocks) excludedInterfaces(
 }
 
 // generate runs the generation in the background while the progress reporter
-// consumes its updates. A progress UI failure is reported, not returned.
-func (u *GenerateMocks) generate(targets []models.MockTarget) {
+// consumes its updates. A progress UI failure stops the generation, so it fails the run.
+func (u *GenerateMocks) generate(targets []models.MockTarget) error {
 	updates := make(chan models.ProgressUpdate)
 	go u.mockBatchGenerator.Generate(targets, updates)
 
 	if err := u.progressReporter.Report(len(targets), updates); err != nil {
-		u.mockgenReporter.ProgressFailed(err)
+		return fmt.Errorf("progress UI: %w", err)
 	}
+	return nil
 }
