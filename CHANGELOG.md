@@ -1,3 +1,9 @@
+## [1.0.10](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.9...v1.0.10) (2026-12-28)
+
+### :bug: Bug Fixes
+
+* exit with an error when a mock fails ([#8](https://github.com/FournyP/deepsearch-mockgen-cli/issues/8)) ([caf1fee](https://github.com/FournyP/deepsearch-mockgen-cli/commit/caf1fee4f25ba536775267f0e2af80835ba9959b))
+
 ## [1.0.9](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.8...v1.0.9) (2026-12-28)
 
 ### :bug: Bug Fixes
