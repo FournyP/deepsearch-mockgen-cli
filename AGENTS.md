@@ -11,7 +11,7 @@ src/
   common/utils/            shared helpers (ToSnakeCase)
   mockgen/                 domain core — no I/O, no framework
     models/                InterfaceDeclaration, MockTarget, ProgressUpdate
-    settings/              GenerationSettings (dirs), InteractionSettings (-A, -P)
+    settings/              GenerationSettings (dirs, -E), InteractionSettings (-A, -P)
     services/interfaces/   ports: InterfaceFinder, InterfaceSelector, Prompter,
                            MockPathBuilder, MockGenerator, MockBatchGenerator,
                            ProgressReporter, MockgenReporter
@@ -51,6 +51,7 @@ port from a use case.
 - Non-interactive selection:
   - `-A` or `--all` to accept all interfaces
   - `-P` or `--skip-path-prompt` to skip per-interface path prompts
+  - `-E` or `--exclude` to skip source files or directories
 
 ## Testing Instructions
 

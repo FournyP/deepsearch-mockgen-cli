@@ -8,7 +8,11 @@ import (
 
 func AddSettingsConfiguration(container *dig.Container, parsed *flags.MockgenFlags) {
 	provide(container, func() *mockgen_settings.GenerationSettings {
-		return mockgen_settings.NewGenerationSettings(parsed.SearchDir, parsed.OutputDir)
+		return mockgen_settings.NewGenerationSettings(
+			parsed.SearchDir,
+			parsed.OutputDir,
+			parsed.ExcludedPaths,
+		)
 	})
 	provide(container, func() *mockgen_settings.InteractionSettings {
 		return mockgen_settings.NewInteractionSettings(parsed.AcceptAll, parsed.SkipPathPrompt)

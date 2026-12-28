@@ -48,6 +48,7 @@ Options:
 -O, --output <dir>       Directory to save generated mocks
 -A, --all                Generate mocks for all interfaces without prompting
 -P, --skip-path-prompt   Skip per-interface mock path prompts and use defaults
+-E, --exclude <glob>     Skip matching source files or directories (repeatable)
 ```
 
 With `-S`, `-O`, `-A` and `-P` no terminal is needed, so the CLI runs in CI and scripts.
@@ -57,6 +58,10 @@ directory, each directory suffixed with `_mocks` (e.g. `src/pkg/saver.go` with
 `-S src -O tests` gives `tests/pkg_mocks/saver_mock.go`). Interfaces declared directly in
 the search directory go to `<output>/mocks/` (e.g. `src/root.go` gives `tests/mocks/root_mock.go`).
 The run fails when the search directory is missing or holds a Go file that doesn't parse.
+
+An `--exclude` glob without a slash matches any file or directory name (`-E '*.gen.go'`,
+`-E clients`); with a slash it matches the path relative to the search directory
+(`-E 'http_api/clients'`).
 
 Interfaces are told apart by name and file: packages may reuse a name. When a file declares
 several interfaces, each gets its own mock file, unless their mock paths are the same.

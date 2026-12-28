@@ -3,6 +3,7 @@ package flags
 import (
 	"flag"
 	"os"
+	"path"
 )
 
 type MockgenFlags struct {
@@ -10,6 +11,7 @@ type MockgenFlags struct {
 	OutputDir      string
 	AcceptAll      bool
 	SkipPathPrompt bool
+	ExcludedPaths  []string
 }
 
 func Parse(binaryName string, args []string) *MockgenFlags {
@@ -26,6 +28,16 @@ func Parse(binaryName string, args []string) *MockgenFlags {
 	set.BoolVar(&parsed.AcceptAll, "A", false, "Generate mocks for all interfaces without prompting")
 	set.BoolVar(&parsed.SkipPathPrompt, "skip-path-prompt", false, "Skip per-interface mock path prompts and use defaults")
 	set.BoolVar(&parsed.SkipPathPrompt, "P", false, "Skip per-interface mock path prompts and use defaults")
+
+	addExcludedPath := func(pattern string) error {
+		if _, err := path.Match(pattern, ""); err != nil {
+			return err
+		}
+		parsed.ExcludedPaths = append(parsed.ExcludedPaths, pattern)
+		return nil
+	}
+	set.Func("exclude", "Glob of source files or directories to skip, repeatable", addExcludedPath)
+	set.Func("E", "Glob of source files or directories to skip, repeatable", addExcludedPath)
 
 	if err := set.Parse(args); err != nil {
 		os.Exit(2)
