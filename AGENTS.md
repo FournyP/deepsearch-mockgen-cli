@@ -21,7 +21,7 @@ src/
   mockgen_golang/          adapter: go/ast interface discovery (InterfaceFinder)
   mockgen_uber/            adapter: runs the uber-go/mock `mockgen` binary (MockGenerator)
   mockgen_tui/             adapter: Bubble Tea prompts, selector and progress bar
-  mockgen_cli/             adapter: flags, usage, controller, log reporter, plain progress without a terminal
+  mockgen_cli/             adapter: flags, usage, controller, log reporter
   mockgen_host/            composition root: parses flags, builds the dig container, runs
 tests/
   *_unit_tests/            when_*_test.go, Given/Should subtests, gomock

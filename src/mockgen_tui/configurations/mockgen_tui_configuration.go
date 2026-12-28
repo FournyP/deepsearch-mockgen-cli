@@ -13,9 +13,6 @@ func AddMockgenTuiConfiguration(container *dig.Container) {
 		dig.As(new(mockgen_interfaces.InterfaceSelectorInterface)),
 	)
 	provide(container, services.NewPrompter, dig.As(new(mockgen_interfaces.PrompterInterface)))
-}
-
-func AddMockgenTuiProgressConfiguration(container *dig.Container) {
 	provide(
 		container,
 		services.NewProgressReporter,

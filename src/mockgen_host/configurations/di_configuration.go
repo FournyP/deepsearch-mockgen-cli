@@ -10,8 +10,7 @@ import (
 	"go.uber.org/dig"
 )
 
-// ConfigureDI reports progress with the TUI only when hasTerminal is true, as it cannot run without one.
-func ConfigureDI(parsed *flags.MockgenFlags, hasTerminal bool) *dig.Container {
+func ConfigureDI(parsed *flags.MockgenFlags) *dig.Container {
 	container := dig.New()
 
 	AddSettingsConfiguration(container, parsed)
@@ -20,12 +19,6 @@ func ConfigureDI(parsed *flags.MockgenFlags, hasTerminal bool) *dig.Container {
 	tui_configurations.AddMockgenTuiConfiguration(container)
 	mockgen_configurations.AddMockgenConfiguration(container)
 	cli_configurations.AddMockgenCliConfiguration(container)
-
-	if hasTerminal {
-		tui_configurations.AddMockgenTuiProgressConfiguration(container)
-	} else {
-		cli_configurations.AddMockgenCliProgressConfiguration(container)
-	}
 
 	return container
 }

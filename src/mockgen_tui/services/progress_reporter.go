@@ -13,6 +13,7 @@ func NewProgressReporter() *ProgressReporter {
 }
 
 func (r *ProgressReporter) Report(total int, updates <-chan mockgen_models.ProgressUpdate) error {
-	_, err := tea.NewProgram(tui_models.NewProgressModel(total, updates)).Run()
+	// The progress bar reads no key, and without input it needs no terminal.
+	_, err := tea.NewProgram(tui_models.NewProgressModel(total, updates), tea.WithInput(nil)).Run()
 	return err
 }
