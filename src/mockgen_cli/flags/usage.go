@@ -15,5 +15,6 @@ func Usage(out io.Writer, binaryName string) {
 	fmt.Fprintln(out, "  -A, --all                Generate mocks for all interfaces without prompting")
 	fmt.Fprintln(out, "  -P, --skip-path-prompt   Skip per-interface mock path prompts and use defaults")
 	fmt.Fprintln(out, "  -E, --exclude <glob>     Skip matching source files or directories (repeatable)")
+	fmt.Fprintln(out, "      --prune              Delete generated mocks whose interfaces no longer exist or are excluded")
 	fmt.Fprintln(out, "  -h, --help               Show help")
 }

@@ -12,6 +12,7 @@ func AddMockgenUberConfiguration(container *dig.Container) {
 		services.NewMockGenerator,
 		dig.As(new(mockgen_interfaces.MockGeneratorInterface)),
 	)
+	provide(container, services.NewMockPruner, dig.As(new(mockgen_interfaces.MockPrunerInterface)))
 }
 
 func provide(container *dig.Container, constructor any, options ...dig.ProvideOption) {

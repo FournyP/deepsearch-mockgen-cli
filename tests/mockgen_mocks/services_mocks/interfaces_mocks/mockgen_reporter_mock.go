@@ -39,6 +39,18 @@ func (m *MockMockgenReporterInterface) EXPECT() *MockMockgenReporterInterfaceMoc
 	return m.recorder
 }
 
+// MocksPruned mocks base method.
+func (m *MockMockgenReporterInterface) MocksPruned(paths []string) {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "MocksPruned", paths)
+}
+
+// MocksPruned indicates an expected call of MocksPruned.
+func (mr *MockMockgenReporterInterfaceMockRecorder) MocksPruned(paths any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MocksPruned", reflect.TypeOf((*MockMockgenReporterInterface)(nil).MocksPruned), paths)
+}
+
 // NoInterfacesFound mocks base method.
 func (m *MockMockgenReporterInterface) NoInterfacesFound() {
 	m.ctrl.T.Helper()

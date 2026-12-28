@@ -12,6 +12,7 @@ func AddSettingsConfiguration(container *dig.Container, parsed *flags.MockgenFla
 			parsed.SearchDir,
 			parsed.OutputDir,
 			parsed.ExcludedPaths,
+			parsed.Prune,
 		)
 	})
 	provide(container, func() *mockgen_settings.InteractionSettings {

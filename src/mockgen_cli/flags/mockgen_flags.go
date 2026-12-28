@@ -12,6 +12,7 @@ type MockgenFlags struct {
 	AcceptAll      bool
 	SkipPathPrompt bool
 	ExcludedPaths  []string
+	Prune          bool
 }
 
 func Parse(binaryName string, args []string) *MockgenFlags {
@@ -38,6 +39,7 @@ func Parse(binaryName string, args []string) *MockgenFlags {
 	}
 	set.Func("exclude", "Glob of source files or directories to skip, repeatable", addExcludedPath)
 	set.Func("E", "Glob of source files or directories to skip, repeatable", addExcludedPath)
+	set.BoolVar(&parsed.Prune, "prune", false, "Delete generated mocks whose interfaces no longer exist or are excluded")
 
 	if err := set.Parse(args); err != nil {
 		os.Exit(2)
