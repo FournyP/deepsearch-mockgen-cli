@@ -39,7 +39,7 @@ port from a use case.
 - Install Go dependencies:
   - `go mod download`
 - Install `mockgen` (required on PATH):
-  - `go install github.com/uber-go/mock/mockgen@latest`
+  - `go install go.uber.org/mock/mockgen@latest`
 
 ## Development Workflow
 

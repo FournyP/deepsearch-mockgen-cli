@@ -339,7 +339,7 @@ func TestWhenGeneratingMocks(t *testing.T) {
 	t.Run("Given a failing progress UI", func(t *testing.T) {
 		t.Parallel()
 
-		t.Run("Should report the failure without failing the run", func(t *testing.T) {
+		t.Run("Should propagate the failure", func(t *testing.T) {
 			t.Parallel()
 
 			suite := WhenGeneratingMocksBeforeEach(
@@ -351,9 +351,8 @@ func TestWhenGeneratingMocks(t *testing.T) {
 			suite.expectDefaultPaths()
 			progressErr := errors.New("no tty")
 			suite.expectGeneration(progressErr)
-			suite.mockMockgenReporter.EXPECT().ProgressFailed(progressErr)
 
-			require.NoError(t, suite.sut.Execute())
+			assert.ErrorIs(t, suite.sut.Execute(), progressErr)
 		})
 	})
 }

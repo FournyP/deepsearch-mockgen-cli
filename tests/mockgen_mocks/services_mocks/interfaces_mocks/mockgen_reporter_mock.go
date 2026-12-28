@@ -50,15 +50,3 @@ func (mr *MockMockgenReporterInterfaceMockRecorder) NoInterfacesFound() *gomock.
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "NoInterfacesFound", reflect.TypeOf((*MockMockgenReporterInterface)(nil).NoInterfacesFound))
 }
-
-// ProgressFailed mocks base method.
-func (m *MockMockgenReporterInterface) ProgressFailed(err error) {
-	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "ProgressFailed", err)
-}
-
-// ProgressFailed indicates an expected call of ProgressFailed.
-func (mr *MockMockgenReporterInterfaceMockRecorder) ProgressFailed(err any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ProgressFailed", reflect.TypeOf((*MockMockgenReporterInterface)(nil).ProgressFailed), err)
-}

@@ -11,7 +11,3 @@ func NewMockgenReporter() *MockgenReporter {
 func (r *MockgenReporter) NoInterfacesFound() {
 	log.Println("No interfaces found")
 }
-
-func (r *MockgenReporter) ProgressFailed(err error) {
-	log.Printf("Progress UI error: %v", err)
-}
