@@ -16,4 +16,4 @@ help:
 	@echo "build  - go build ./..."
 	@echo "test   - go test unit-test packages"
 	@echo "fmt    - gofmt -w ."
-	@echo "mocks  - regenerate mocks with this very CLI (needs mockgen on PATH and a TTY)"
+	@echo "mocks  - regenerate mocks with this very CLI (needs mockgen on PATH)"

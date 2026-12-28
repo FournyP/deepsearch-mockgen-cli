@@ -16,6 +16,14 @@ func AddMockgenCliConfiguration(container *dig.Container) {
 	provide(container, controllers.NewGenerateMocksController)
 }
 
+func AddMockgenCliProgressConfiguration(container *dig.Container) {
+	provide(
+		container,
+		services.NewProgressReporter,
+		dig.As(new(mockgen_interfaces.ProgressReporterInterface)),
+	)
+}
+
 func provide(container *dig.Container, constructor any, options ...dig.ProvideOption) {
 	if err := container.Provide(constructor, options...); err != nil {
 		panic(err)
