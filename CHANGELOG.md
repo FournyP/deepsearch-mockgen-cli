@@ -1,3 +1,9 @@
+## [1.0.8](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.7...v1.0.8) (2026-12-28)
+
+### :bug: Bug Fixes
+
+* generate mocks for same-named interfaces of different packages ([#6](https://github.com/FournyP/deepsearch-mockgen-cli/issues/6)) ([d9e4b7d](https://github.com/FournyP/deepsearch-mockgen-cli/commit/d9e4b7d96a6f3ff76139d6b34ff8834a522f9465))
+
 ## [1.0.7](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.6...v1.0.7) (2026-11-21)
 
 ### :wrench: Miscellaneous Chores
