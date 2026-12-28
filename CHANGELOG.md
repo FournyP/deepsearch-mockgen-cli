@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.1.0...v1.2.0) (2026-12-28)
+
+### :sparkles: Features
+
+* add --prune to delete stale mocks ([#14](https://github.com/FournyP/deepsearch-mockgen-cli/issues/14)) ([311ed66](https://github.com/FournyP/deepsearch-mockgen-cli/commit/311ed66701cacee9067ca741158e6667c5309d0f))
+
 ## [1.1.0](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.13...v1.1.0) (2026-12-28)
 
 ### :sparkles: Features
