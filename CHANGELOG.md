@@ -1,3 +1,9 @@
+## [1.0.9](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.8...v1.0.9) (2026-12-28)
+
+### :bug: Bug Fixes
+
+* exit with an error when there is no terminal ([#7](https://github.com/FournyP/deepsearch-mockgen-cli/issues/7)) ([cb73269](https://github.com/FournyP/deepsearch-mockgen-cli/commit/cb7326953a61449a0a9a8debbbe8d8eec164cd8d))
+
 ## [1.0.8](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.7...v1.0.8) (2026-12-28)
 
 ### :bug: Bug Fixes
