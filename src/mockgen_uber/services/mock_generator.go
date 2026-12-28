@@ -39,8 +39,8 @@ func (g *MockGenerator) Generate(target models.MockTarget) error {
 		args = append(args, "-exclude_interfaces="+strings.Join(target.ExcludedInterfaces, ","))
 	}
 
-	if err := exec.Command(mockgenBinary, args...).Run(); err != nil {
-		return fmt.Errorf("mockgen execution failed: %w", err)
+	if output, err := exec.Command(mockgenBinary, args...).CombinedOutput(); err != nil {
+		return fmt.Errorf("mockgen execution failed: %s", strings.TrimSpace(err.Error()+"\n"+string(output)))
 	}
 	return nil
 }

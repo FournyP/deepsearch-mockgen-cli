@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// fakeMockgen records its arguments, one per line, then exits with the given code.
-const fakeMockgen = "#!/bin/sh\nprintf '%%s\\n' \"$@\" > '%s'\nexit %s\n"
+// fakeMockgen records its arguments, one per line, writes to stderr, then exits with the given code.
+const fakeMockgen = "#!/bin/sh\nprintf '%%s\\n' \"$@\" > '%s'\necho 'some reason' >&2\nexit %s\n"
 
 type WhenGeneratingAMockTestingSuite struct {
 	sut *services.MockGenerator
@@ -85,7 +85,7 @@ func TestWhenGeneratingAMock(t *testing.T) {
 	})
 
 	t.Run("Given a failing mockgen run", func(t *testing.T) {
-		t.Run("Should wrap the failure", func(t *testing.T) {
+		t.Run("Should return an error containing the mockgen output", func(t *testing.T) {
 			suite := WhenGeneratingAMockBeforeEach(t, "1")
 
 			err := suite.sut.Generate(models.MockTarget{
@@ -95,6 +95,7 @@ func TestWhenGeneratingAMock(t *testing.T) {
 			})
 
 			assert.ErrorContains(t, err, "mockgen execution failed")
+			assert.ErrorContains(t, err, "some reason")
 		})
 	})
 }
