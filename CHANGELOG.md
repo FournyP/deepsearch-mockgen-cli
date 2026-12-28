@@ -1,3 +1,9 @@
+## [1.0.13](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.12...v1.0.13) (2026-12-28)
+
+### :bug: Bug Fixes
+
+* skip interfaces that are only type constraints ([#12](https://github.com/FournyP/deepsearch-mockgen-cli/issues/12)) ([a7a74dd](https://github.com/FournyP/deepsearch-mockgen-cli/commit/a7a74dde3317f470ceb0d12359720c015f0115aa))
+
 ## [1.0.12](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.11...v1.0.12) (2026-12-28)
 
 ### :bug: Bug Fixes
