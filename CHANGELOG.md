@@ -1,3 +1,9 @@
+## [1.0.12](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.11...v1.0.12) (2026-12-28)
+
+### :bug: Bug Fixes
+
+* fail when the search directory or a source file cannot be read ([#11](https://github.com/FournyP/deepsearch-mockgen-cli/issues/11)) ([aa8c8de](https://github.com/FournyP/deepsearch-mockgen-cli/commit/aa8c8de997185b9a8fde27a09b705c8bd2ce25dd))
+
 ## [1.0.11](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.10...v1.0.11) (2026-12-28)
 
 ### :bug: Bug Fixes
