@@ -5,4 +5,6 @@ type MockTarget struct {
 	InterfaceName string
 	SourcePath    string
 	MockPath      string
+	// ExcludedInterfaces are the other interfaces of the source file, left out of this mock file.
+	ExcludedInterfaces []string
 }

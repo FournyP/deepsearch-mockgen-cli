@@ -55,8 +55,13 @@ directory, each directory suffixed with `_mocks` (e.g. `src/pkg/saver.go` with
 `-S src -O tests` gives `tests/pkg_mocks/saver_mock.go`). Interfaces declared directly in
 the search directory go to `<output>/mocks/` (e.g. `src/root.go` gives `tests/mocks/root_mock.go`).
 
+Interfaces are told apart by name and file: packages may reuse a name. When a file declares
+several interfaces, each gets its own mock file, unless their mock paths are the same.
+
 Mocks are generated in parallel, one `mockgen` process per CPU at most. Interfaces
-whose mock paths are the same file are generated one after another.
+whose mock paths are the same file are generated one after another. If they come from
+different source files, only those of the first one are generated and the others are
+reported as failed.
 
 ## Development
 

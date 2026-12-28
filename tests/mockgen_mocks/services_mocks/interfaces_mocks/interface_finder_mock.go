@@ -12,6 +12,7 @@ package interfaces_mocks
 import (
 	reflect "reflect"
 
+	models "github.com/FournyP/deepsearch-mockgen-cli/src/mockgen/models"
 	gomock "go.uber.org/mock/gomock"
 )
 
@@ -40,10 +41,10 @@ func (m *MockInterfaceFinderInterface) EXPECT() *MockInterfaceFinderInterfaceMoc
 }
 
 // Find mocks base method.
-func (m *MockInterfaceFinderInterface) Find(root string) (map[string]string, error) {
+func (m *MockInterfaceFinderInterface) Find(root string) ([]models.InterfaceDeclaration, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Find", root)
-	ret0, _ := ret[0].(map[string]string)
+	ret0, _ := ret[0].([]models.InterfaceDeclaration)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }

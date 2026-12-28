@@ -81,9 +81,9 @@ func (s *WhenGeneratingMocksTestingSuite) expectDefaultPaths() {
 		AnyTimes()
 }
 
-var foundInterfaces = map[string]string{
-	"Beta":  "src/b.go",
-	"Alpha": "src/a.go",
+var foundInterfaces = []models.InterfaceDeclaration{
+	{Name: "Alpha", SourcePath: "src/a.go"},
+	{Name: "Beta", SourcePath: "src/b.go"},
 }
 
 func TestWhenGeneratingMocks(t *testing.T) {
@@ -104,7 +104,7 @@ func TestWhenGeneratingMocks(t *testing.T) {
 				suite.mockPrompter.EXPECT().Prompt("Enter the search directory:", "").Return("src", nil),
 				suite.mockPrompter.EXPECT().Prompt("Enter the output directory:", "").Return("out", nil),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return(map[string]string{}, nil)
+			suite.mockInterfaceFinder.EXPECT().Find("src").Return([]models.InterfaceDeclaration{}, nil)
 			suite.mockMockgenReporter.EXPECT().NoInterfacesFound()
 
 			require.NoError(t, suite.sut.Execute())
@@ -135,7 +135,7 @@ func TestWhenGeneratingMocks(t *testing.T) {
 				settings.NewGenerationSettings("src", "out"),
 				settings.NewInteractionSettings(false, false),
 			)
-			suite.mockInterfaceFinder.EXPECT().Find("src").Return(map[string]string{}, nil)
+			suite.mockInterfaceFinder.EXPECT().Find("src").Return([]models.InterfaceDeclaration{}, nil)
 			suite.mockMockgenReporter.EXPECT().NoInterfacesFound()
 
 			require.NoError(t, suite.sut.Execute())
@@ -162,7 +162,7 @@ func TestWhenGeneratingMocks(t *testing.T) {
 	t.Run("Given accept all and skipped path prompts", func(t *testing.T) {
 		t.Parallel()
 
-		t.Run("Should generate every interface at its default path in name order", func(t *testing.T) {
+		t.Run("Should generate every interface at its default path", func(t *testing.T) {
 			t.Parallel()
 
 			suite := WhenGeneratingMocksBeforeEach(
@@ -182,6 +182,105 @@ func TestWhenGeneratingMocks(t *testing.T) {
 		})
 	})
 
+	t.Run("Given two source files declaring the same interface name", func(t *testing.T) {
+		t.Parallel()
+
+		t.Run("Should generate a mock for each source file", func(t *testing.T) {
+			t.Parallel()
+
+			suite := WhenGeneratingMocksBeforeEach(
+				t,
+				settings.NewGenerationSettings("src", "out"),
+				settings.NewInteractionSettings(true, true),
+			)
+			suite.mockInterfaceFinder.EXPECT().Find("src").Return([]models.InterfaceDeclaration{
+				{Name: "Saver", SourcePath: "src/a/a.go"},
+				{Name: "Saver", SourcePath: "src/b/b.go"},
+			}, nil)
+			suite.mockMockPathBuilder.EXPECT().Build("src", "out", "src/a/a.go", "Saver").Return("out/a/saver_mock.go")
+			suite.mockMockPathBuilder.EXPECT().Build("src", "out", "src/b/b.go", "Saver").Return("out/b/saver_mock.go")
+			generated := suite.expectGeneration(nil)
+
+			require.NoError(t, suite.sut.Execute())
+			assert.Equal(t, []models.MockTarget{
+				{InterfaceName: "Saver", SourcePath: "src/a/a.go", MockPath: "out/a/saver_mock.go"},
+				{InterfaceName: "Saver", SourcePath: "src/b/b.go", MockPath: "out/b/saver_mock.go"},
+			}, *generated)
+		})
+	})
+
+	t.Run("Given a source file declaring several interfaces", func(t *testing.T) {
+		t.Parallel()
+
+		declarations := []models.InterfaceDeclaration{
+			{Name: "Alpha", SourcePath: "src/a.go"},
+			{Name: "Beta", SourcePath: "src/a.go"},
+			{Name: "Gamma", SourcePath: "src/g.go"},
+		}
+
+		t.Run("Should exclude from each mock the other interfaces of its file", func(t *testing.T) {
+			t.Parallel()
+
+			suite := WhenGeneratingMocksBeforeEach(
+				t,
+				settings.NewGenerationSettings("src", "out"),
+				settings.NewInteractionSettings(true, true),
+			)
+			suite.mockInterfaceFinder.EXPECT().Find("src").Return(declarations, nil)
+			suite.expectDefaultPaths()
+			generated := suite.expectGeneration(nil)
+
+			require.NoError(t, suite.sut.Execute())
+			assert.Equal(t, []models.MockTarget{
+				{InterfaceName: "Alpha", SourcePath: "src/a.go", MockPath: "out/Alpha_mock.go", ExcludedInterfaces: []string{"Beta"}},
+				{InterfaceName: "Beta", SourcePath: "src/a.go", MockPath: "out/Beta_mock.go", ExcludedInterfaces: []string{"Alpha"}},
+				{InterfaceName: "Gamma", SourcePath: "src/g.go", MockPath: "out/Gamma_mock.go"},
+			}, *generated)
+		})
+
+		t.Run("Should keep together the interfaces sent to the same mock path", func(t *testing.T) {
+			t.Parallel()
+
+			suite := WhenGeneratingMocksBeforeEach(
+				t,
+				settings.NewGenerationSettings("src", "out"),
+				settings.NewInteractionSettings(true, false),
+			)
+			suite.mockInterfaceFinder.EXPECT().Find("src").Return(declarations[:2], nil)
+			suite.expectDefaultPaths()
+			gomock.InOrder(
+				suite.mockPrompter.EXPECT().Prompt(gomock.Any(), gomock.Any()).Return("out/both_mock.go", nil),
+				suite.mockPrompter.EXPECT().Prompt(gomock.Any(), gomock.Any()).Return("./out/both_mock.go", nil),
+			)
+			generated := suite.expectGeneration(nil)
+
+			require.NoError(t, suite.sut.Execute())
+			assert.Equal(t, []models.MockTarget{
+				{InterfaceName: "Alpha", SourcePath: "src/a.go", MockPath: "out/both_mock.go"},
+				{InterfaceName: "Beta", SourcePath: "src/a.go", MockPath: "./out/both_mock.go"},
+			}, *generated)
+		})
+
+		t.Run("Should exclude the interfaces that weren't selected", func(t *testing.T) {
+			t.Parallel()
+
+			suite := WhenGeneratingMocksBeforeEach(
+				t,
+				settings.NewGenerationSettings("src", "out"),
+				settings.NewInteractionSettings(false, true),
+			)
+			suite.mockInterfaceFinder.EXPECT().Find("src").Return(declarations, nil)
+			suite.mockInterfaceSelector.EXPECT().Select(declarations).Return(declarations[:1], nil)
+			suite.expectDefaultPaths()
+			generated := suite.expectGeneration(nil)
+
+			require.NoError(t, suite.sut.Execute())
+			assert.Equal(t, []models.MockTarget{
+				{InterfaceName: "Alpha", SourcePath: "src/a.go", MockPath: "out/Alpha_mock.go", ExcludedInterfaces: []string{"Beta"}},
+			}, *generated)
+		})
+	})
+
 	t.Run("Given an interactive selection", func(t *testing.T) {
 		t.Parallel()
 
@@ -194,10 +293,10 @@ func TestWhenGeneratingMocks(t *testing.T) {
 				settings.NewInteractionSettings(false, false),
 			)
 			suite.mockInterfaceFinder.EXPECT().Find("src").Return(foundInterfaces, nil)
-			suite.mockInterfaceSelector.EXPECT().Select(foundInterfaces).Return([]string{"Beta"}, nil)
+			suite.mockInterfaceSelector.EXPECT().Select(foundInterfaces).Return([]models.InterfaceDeclaration{{Name: "Beta", SourcePath: "src/b.go"}}, nil)
 			suite.expectDefaultPaths()
 			suite.mockPrompter.EXPECT().
-				Prompt("Mock path for Beta:", "out/Beta_mock.go").
+				Prompt("Mock path for Beta (src/b.go):", "out/Beta_mock.go").
 				Return("custom/beta_mock.go", nil)
 			generated := suite.expectGeneration(nil)
 

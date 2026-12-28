@@ -6,7 +6,10 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
+
+	"github.com/FournyP/deepsearch-mockgen-cli/src/mockgen/models"
 )
 
 // InterfaceFinder walks a directory tree and parses every non-test Go file to
@@ -17,8 +20,8 @@ func NewInterfaceFinder() *InterfaceFinder {
 	return &InterfaceFinder{}
 }
 
-func (f *InterfaceFinder) Find(root string) (map[string]string, error) {
-	found := make(map[string]string)
+func (f *InterfaceFinder) Find(root string) ([]models.InterfaceDeclaration, error) {
+	found := make([]models.InterfaceDeclaration, 0)
 
 	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
 		if err != nil || !isSourceFile(info.Name()) {
@@ -31,9 +34,16 @@ func (f *InterfaceFinder) Find(root string) (map[string]string, error) {
 		}
 
 		for _, name := range interfaceNames(file) {
-			found[name] = path
+			found = append(found, models.InterfaceDeclaration{Name: name, SourcePath: path})
 		}
 		return nil
+	})
+
+	sort.Slice(found, func(i, j int) bool {
+		if found[i].Name != found[j].Name {
+			return found[i].Name < found[j].Name
+		}
+		return found[i].SourcePath < found[j].SourcePath
 	})
 
 	return found, err

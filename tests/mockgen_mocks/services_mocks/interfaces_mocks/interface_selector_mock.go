@@ -12,6 +12,7 @@ package interfaces_mocks
 import (
 	reflect "reflect"
 
+	models "github.com/FournyP/deepsearch-mockgen-cli/src/mockgen/models"
 	gomock "go.uber.org/mock/gomock"
 )
 
@@ -40,16 +41,16 @@ func (m *MockInterfaceSelectorInterface) EXPECT() *MockInterfaceSelectorInterfac
 }
 
 // Select mocks base method.
-func (m *MockInterfaceSelectorInterface) Select(interfaces map[string]string) ([]string, error) {
+func (m *MockInterfaceSelectorInterface) Select(declarations []models.InterfaceDeclaration) ([]models.InterfaceDeclaration, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Select", interfaces)
-	ret0, _ := ret[0].([]string)
+	ret := m.ctrl.Call(m, "Select", declarations)
+	ret0, _ := ret[0].([]models.InterfaceDeclaration)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Select indicates an expected call of Select.
-func (mr *MockInterfaceSelectorInterfaceMockRecorder) Select(interfaces any) *gomock.Call {
+func (mr *MockInterfaceSelectorInterfaceMockRecorder) Select(declarations any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Select", reflect.TypeOf((*MockInterfaceSelectorInterface)(nil).Select), interfaces)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Select", reflect.TypeOf((*MockInterfaceSelectorInterface)(nil).Select), declarations)
 }

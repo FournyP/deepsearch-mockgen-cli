@@ -2,7 +2,8 @@ package use_cases
 
 import (
 	"fmt"
-	"sort"
+	"path/filepath"
+	"slices"
 
 	"github.com/FournyP/deepsearch-mockgen-cli/src/mockgen/models"
 	"github.com/FournyP/deepsearch-mockgen-cli/src/mockgen/services/interfaces"
@@ -93,46 +94,70 @@ func (u *GenerateMocks) resolveDir(dir, question string) (string, error) {
 	return u.prompter.Prompt(question, "")
 }
 
-func (u *GenerateMocks) selectInterfaces(found map[string]string) ([]string, error) {
+func (u *GenerateMocks) selectInterfaces(
+	found []models.InterfaceDeclaration,
+) ([]models.InterfaceDeclaration, error) {
 	if u.interactionSettings.AcceptAll {
-		return sortedNames(found), nil
+		return found, nil
 	}
 
-	selected, err := u.interfaceSelector.Select(found)
-	if err != nil {
-		return nil, err
-	}
-	sort.Strings(selected)
-	return selected, nil
+	return u.interfaceSelector.Select(found)
 }
 
 // buildTargets computes the default mock path of each selected interface and,
 // unless path prompts are skipped, lets the user confirm or modify it.
 func (u *GenerateMocks) buildTargets(
 	searchDir, outputDir string,
-	found map[string]string,
-	selected []string,
+	found, selected []models.InterfaceDeclaration,
 ) ([]models.MockTarget, error) {
 	targets := make([]models.MockTarget, 0, len(selected))
-	for _, name := range selected {
-		sourcePath := found[name]
-		mockPath := u.mockPathBuilder.Build(searchDir, outputDir, sourcePath, name)
+	for _, declaration := range selected {
+		mockPath := u.mockPathBuilder.Build(searchDir, outputDir, declaration.SourcePath, declaration.Name)
 
 		if !u.interactionSettings.SkipPathPrompt {
 			var err error
-			mockPath, err = u.prompter.Prompt(fmt.Sprintf("Mock path for %s:", name), mockPath)
+			mockPath, err = u.prompter.Prompt(fmt.Sprintf("Mock path for %s (%s):", declaration.Name, declaration.SourcePath), mockPath)
 			if err != nil {
 				return nil, err
 			}
 		}
 
 		targets = append(targets, models.MockTarget{
-			InterfaceName: name,
-			SourcePath:    sourcePath,
+			InterfaceName: declaration.Name,
+			SourcePath:    declaration.SourcePath,
 			MockPath:      mockPath,
 		})
 	}
+
+	for i := range targets {
+		targets[i].ExcludedInterfaces = u.excludedInterfaces(targets[i], targets, found)
+	}
 	return targets, nil
+}
+
+// excludedInterfaces lists the interfaces of the target's source file that aren't
+// written to its mock path, so that no mock is declared in two files.
+func (u *GenerateMocks) excludedInterfaces(
+	target models.MockTarget,
+	targets []models.MockTarget,
+	found []models.InterfaceDeclaration,
+) []string {
+	var excluded []string
+	for _, declaration := range found {
+		if declaration.SourcePath != target.SourcePath {
+			continue
+		}
+
+		sharesMockPath := slices.ContainsFunc(targets, func(other models.MockTarget) bool {
+			return other.InterfaceName == declaration.Name &&
+				other.SourcePath == target.SourcePath &&
+				filepath.Clean(other.MockPath) == filepath.Clean(target.MockPath)
+		})
+		if !sharesMockPath {
+			excluded = append(excluded, declaration.Name)
+		}
+	}
+	return excluded
 }
 
 // generate runs the generation in the background while the progress reporter
@@ -144,13 +169,4 @@ func (u *GenerateMocks) generate(targets []models.MockTarget) {
 	if err := u.progressReporter.Report(len(targets), updates); err != nil {
 		u.mockgenReporter.ProgressFailed(err)
 	}
-}
-
-func sortedNames(found map[string]string) []string {
-	names := make([]string, 0, len(found))
-	for name := range found {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	return names
 }

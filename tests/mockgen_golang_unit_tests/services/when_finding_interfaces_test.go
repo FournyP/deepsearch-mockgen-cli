@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/FournyP/deepsearch-mockgen-cli/src/mockgen/models"
 	"github.com/FournyP/deepsearch-mockgen-cli/src/mockgen_golang/services"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -43,10 +44,10 @@ func TestWhenFindingInterfaces(t *testing.T) {
 			found, err := suite.sut.Find(suite.root)
 
 			require.NoError(t, err)
-			assert.Equal(t, map[string]string{
-				"Saver":      first,
-				"HTTPClient": second,
-				"Reader":     second,
+			assert.Equal(t, []models.InterfaceDeclaration{
+				{Name: "HTTPClient", SourcePath: second},
+				{Name: "Reader", SourcePath: second},
+				{Name: "Saver", SourcePath: first},
 			}, found)
 		})
 
@@ -62,6 +63,27 @@ func TestWhenFindingInterfaces(t *testing.T) {
 
 			require.NoError(t, err)
 			assert.Empty(t, found)
+		})
+	})
+
+	t.Run("Given two packages declaring the same interface name", func(t *testing.T) {
+		t.Parallel()
+
+		t.Run("Should collect both declarations in source path order", func(t *testing.T) {
+			t.Parallel()
+
+			suite := WhenFindingInterfacesBeforeEach(t)
+			// The walk visits a before a-b, the reverse of the path order.
+			second := suite.writeFile(t, "a/saver.go", "package a\ntype Saver interface{ Save() }\n")
+			first := suite.writeFile(t, "a-b/saver.go", "package b\ntype Saver interface{ Save() }\n")
+
+			found, err := suite.sut.Find(suite.root)
+
+			require.NoError(t, err)
+			assert.Equal(t, []models.InterfaceDeclaration{
+				{Name: "Saver", SourcePath: first},
+				{Name: "Saver", SourcePath: second},
+			}, found)
 		})
 	})
 

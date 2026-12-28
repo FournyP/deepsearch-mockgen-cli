@@ -10,7 +10,7 @@ The code follows a hexagonal (ports and adapters) layout wired with `go.uber.org
 src/
   common/utils/            shared helpers (ToSnakeCase)
   mockgen/                 domain core — no I/O, no framework
-    models/                MockTarget, ProgressUpdate
+    models/                InterfaceDeclaration, MockTarget, ProgressUpdate
     settings/              GenerationSettings (dirs), InteractionSettings (-A, -P)
     services/interfaces/   ports: InterfaceFinder, InterfaceSelector, Prompter,
                            MockPathBuilder, MockGenerator, MockBatchGenerator,

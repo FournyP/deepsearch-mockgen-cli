@@ -59,8 +59,8 @@ func TestWhenGeneratingAMockBatch(t *testing.T) {
 			suite.mockMockGenerator.EXPECT().Generate(second).Return(failure)
 
 			assert.ElementsMatch(t, []models.ProgressUpdate{
-				{Name: "First"},
-				{Name: "Second", Err: failure},
+				{Name: "First", SourcePath: "a.go"},
+				{Name: "Second", SourcePath: "b.go", Err: failure},
 			}, suite.run([]models.MockTarget{first, second}))
 		})
 
@@ -125,6 +125,26 @@ func TestWhenGeneratingAMockBatch(t *testing.T) {
 				{Name: "Second"},
 			}, suite.run([]models.MockTarget{first, second}))
 			assert.False(t, overlapped.Load())
+		})
+	})
+
+	t.Run("Given targets of different source files sharing a mock path", func(t *testing.T) {
+		t.Parallel()
+
+		t.Run("Should generate the first and report the other as failed", func(t *testing.T) {
+			t.Parallel()
+
+			suite := WhenGeneratingAMockBatchBeforeEach(t)
+			first := models.MockTarget{InterfaceName: "Saver", SourcePath: "a.go", MockPath: "out/saver_mock.go"}
+			second := models.MockTarget{InterfaceName: "SaverInterface", SourcePath: "b.go", MockPath: "out/saver_mock.go"}
+			suite.mockMockGenerator.EXPECT().Generate(first).Return(nil)
+
+			updates := suite.run([]models.MockTarget{first, second})
+
+			assert.Len(t, updates, 2)
+			assert.Equal(t, models.ProgressUpdate{Name: "Saver", SourcePath: "a.go"}, updates[0])
+			assert.Equal(t, "SaverInterface", updates[1].Name)
+			assert.EqualError(t, updates[1].Err, "same mock path as a.go")
 		})
 	})
 
