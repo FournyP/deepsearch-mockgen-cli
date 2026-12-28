@@ -66,6 +66,32 @@ func TestWhenFindingInterfaces(t *testing.T) {
 		})
 	})
 
+	t.Run("Given a file declaring type constraints and a generic interface", func(t *testing.T) {
+		t.Parallel()
+
+		t.Run("Should mark only the type constraints as constraints", func(t *testing.T) {
+			t.Parallel()
+
+			suite := WhenFindingInterfacesBeforeEach(t)
+			path := suite.writeFile(t, "pkg/a.go", `package pkg
+type Union interface{ ~int | ~string }
+type Tilde interface{ ~int }
+type Key interface{ comparable; Id() string }
+type Store[K comparable] interface{ Get() K }
+`)
+
+			found, err := suite.sut.Find(suite.root)
+
+			require.NoError(t, err)
+			assert.Equal(t, []models.InterfaceDeclaration{
+				{Name: "Key", SourcePath: path, IsConstraint: true},
+				{Name: "Store", SourcePath: path},
+				{Name: "Tilde", SourcePath: path, IsConstraint: true},
+				{Name: "Union", SourcePath: path, IsConstraint: true},
+			}, found)
+		})
+	})
+
 	t.Run("Given two packages declaring the same interface name", func(t *testing.T) {
 		t.Parallel()
 

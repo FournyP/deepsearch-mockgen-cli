@@ -67,12 +67,15 @@ func (u *GenerateMocks) Execute() error {
 		return err
 	}
 
-	if len(found) == 0 {
+	mockable := slices.DeleteFunc(slices.Clone(found), func(declaration models.InterfaceDeclaration) bool {
+		return declaration.IsConstraint
+	})
+	if len(mockable) == 0 {
 		u.mockgenReporter.NoInterfacesFound()
 		return nil
 	}
 
-	selected, err := u.selectInterfaces(found)
+	selected, err := u.selectInterfaces(mockable)
 	if err != nil {
 		return err
 	}
