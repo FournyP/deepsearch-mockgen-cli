@@ -17,7 +17,6 @@ type ProgressModel struct {
 	total   int
 	done    int
 	current string
-	lines   []string
 	updates <-chan mockgen_models.ProgressUpdate
 }
 
@@ -46,9 +45,6 @@ func (m ProgressModel) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 		update := mockgen_models.ProgressUpdate(typed)
 		m.done++
 		m.current = update.Name
-		if update.Err != nil {
-			m.lines = append(m.lines, fmt.Sprintf("%s (%s): failed (%v)", update.Name, update.SourcePath, update.Err))
-		}
 		animation := (&m.bar).SetPercent(float64(m.done) / float64(m.total))
 		return m, tea.Batch(animation, m.listen())
 	case progressDoneMsg:
@@ -65,9 +61,6 @@ func (m ProgressModel) View() tea.View {
 	view := "Generating mocks...\n\n" + m.bar.View() + "\n\n"
 	if m.current != "" {
 		view += fmt.Sprintf("Current: %s\n\n", m.current)
-	}
-	for _, line := range m.lines {
-		view += line + "\n"
 	}
 	return tea.NewView(view)
 }

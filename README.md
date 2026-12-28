@@ -61,7 +61,7 @@ several interfaces, each gets its own mock file, unless their mock paths are the
 Mocks are generated in parallel, one `mockgen` process per CPU at most. Interfaces
 whose mock paths are the same file are generated one after another. If they come from
 different source files, only those of the first one are generated and the others are
-reported as failed.
+reported as failed. A run with a failed mock exits with a non-zero status.
 
 ## Development
 

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/FournyP/deepsearch-mockgen-cli/src/mockgen/models"
 	"github.com/FournyP/deepsearch-mockgen-cli/src/mockgen/services/interfaces"
@@ -162,11 +163,27 @@ func (u *GenerateMocks) excludedInterfaces(
 // generate runs the generation in the background while the progress reporter
 // consumes its updates. A progress UI failure stops the generation, so it fails the run.
 func (u *GenerateMocks) generate(targets []models.MockTarget) error {
+	results := make(chan models.ProgressUpdate)
+	go u.mockBatchGenerator.Generate(targets, results)
+
+	var failures []string
 	updates := make(chan models.ProgressUpdate)
-	go u.mockBatchGenerator.Generate(targets, updates)
+	go func() {
+		defer close(updates)
+		for result := range results {
+			if result.Err != nil {
+				failures = append(failures, fmt.Sprintf("%s (%s): %v", result.Name, result.SourcePath, result.Err))
+			}
+			updates <- result
+		}
+	}()
 
 	if err := u.progressReporter.Report(len(targets), updates); err != nil {
 		return fmt.Errorf("progress UI: %w", err)
+	}
+
+	if len(failures) > 0 {
+		return fmt.Errorf("%d of %d mocks failed:\n%s", len(failures), len(targets), strings.Join(failures, "\n"))
 	}
 	return nil
 }
