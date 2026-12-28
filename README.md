@@ -54,6 +54,7 @@ Missing directories are prompted for. Mocks mirror the source tree under the out
 directory, each directory suffixed with `_mocks` (e.g. `src/pkg/saver.go` with
 `-S src -O tests` gives `tests/pkg_mocks/saver_mock.go`). Interfaces declared directly in
 the search directory go to `<output>/mocks/` (e.g. `src/root.go` gives `tests/mocks/root_mock.go`).
+The run fails when the search directory is missing or holds a Go file that doesn't parse.
 
 Interfaces are told apart by name and file: packages may reuse a name. When a file declares
 several interfaces, each gets its own mock file, unless their mock paths are the same.

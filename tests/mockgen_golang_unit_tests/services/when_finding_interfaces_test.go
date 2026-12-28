@@ -51,13 +51,12 @@ func TestWhenFindingInterfaces(t *testing.T) {
 			}, found)
 		})
 
-		t.Run("Should skip test, non-Go and unparsable files", func(t *testing.T) {
+		t.Run("Should skip test and non-Go files", func(t *testing.T) {
 			t.Parallel()
 
 			suite := WhenFindingInterfacesBeforeEach(t)
 			suite.writeFile(t, "pkg/llm_test.go", "package pkg\ntype Tested interface{ T() }\n")
 			suite.writeFile(t, "pkg/notes.txt", "type Text interface{}\n")
-			suite.writeFile(t, "pkg/broken.go", "package pkg\ntype Broken interface{\n")
 
 			found, err := suite.sut.Find(suite.root)
 
@@ -90,15 +89,31 @@ func TestWhenFindingInterfaces(t *testing.T) {
 	t.Run("Given a missing search directory", func(t *testing.T) {
 		t.Parallel()
 
-		t.Run("Should find nothing without failing", func(t *testing.T) {
+		t.Run("Should return a not found error", func(t *testing.T) {
 			t.Parallel()
 
 			suite := WhenFindingInterfacesBeforeEach(t)
 
-			found, err := suite.sut.Find(filepath.Join(suite.root, "missing"))
+			_, err := suite.sut.Find(filepath.Join(suite.root, "missing"))
 
-			require.NoError(t, err)
-			assert.Empty(t, found)
+			assert.ErrorIs(t, err, os.ErrNotExist)
+		})
+	})
+
+	t.Run("Given unparsable files", func(t *testing.T) {
+		t.Parallel()
+
+		t.Run("Should return an error naming every unparsable file", func(t *testing.T) {
+			t.Parallel()
+
+			suite := WhenFindingInterfacesBeforeEach(t)
+			first := suite.writeFile(t, "pkg/a.go", "package pkg\ntype Broken interface{\n")
+			second := suite.writeFile(t, "pkg/b.go", "not go\n")
+
+			_, err := suite.sut.Find(suite.root)
+
+			assert.ErrorContains(t, err, first)
+			assert.ErrorContains(t, err, second)
 		})
 	})
 }
