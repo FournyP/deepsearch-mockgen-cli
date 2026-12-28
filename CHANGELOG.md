@@ -1,3 +1,13 @@
+## [1.1.0](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.13...v1.1.0) (2026-12-28)
+
+### :sparkles: Features
+
+* add --exclude to skip source files or directories ([#13](https://github.com/FournyP/deepsearch-mockgen-cli/issues/13)) ([7e96c21](https://github.com/FournyP/deepsearch-mockgen-cli/commit/7e96c21ee10706557f67c19f93cec7850f00ed5b))
+
+### :bug: Bug Fixes
+
+* generate mocks without a terminal ([#10](https://github.com/FournyP/deepsearch-mockgen-cli/issues/10)) ([2358fa8](https://github.com/FournyP/deepsearch-mockgen-cli/commit/2358fa8a3eef8b87f8639bf3ac7b2c35dfadc521))
+
 ## [1.0.13](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.12...v1.0.13) (2026-12-28)
 
 ### :bug: Bug Fixes
