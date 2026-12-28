@@ -50,6 +50,8 @@ Options:
 -P, --skip-path-prompt   Skip per-interface mock path prompts and use defaults
 ```
 
+With `-S`, `-O`, `-A` and `-P` no terminal is needed, so the CLI runs in CI and scripts.
+
 Missing directories are prompted for. Mocks mirror the source tree under the output
 directory, each directory suffixed with `_mocks` (e.g. `src/pkg/saver.go` with
 `-S src -O tests` gives `tests/pkg_mocks/saver_mock.go`). Interfaces declared directly in
