@@ -11,15 +11,15 @@ src/
   common/utils/            shared helpers (ToSnakeCase)
   mockgen/                 domain core — no I/O, no framework
     models/                InterfaceDeclaration, MockTarget, ProgressUpdate
-    settings/              GenerationSettings (dirs, -E), InteractionSettings (-A, -P)
+    settings/              GenerationSettings (dirs, -E, --prune), InteractionSettings (-A, -P)
     services/interfaces/   ports: InterfaceFinder, InterfaceSelector, Prompter,
                            MockPathBuilder, MockGenerator, MockBatchGenerator,
-                           ProgressReporter, MockgenReporter
+                           ProgressReporter, MockPruner, MockgenReporter
     services/              MockPathBuilder (default mock path), MockBatchGenerator
     use_cases/             GenerateMocks (orchestrates the whole run)
     configurations/        dig registrations of the domain
   mockgen_golang/          adapter: go/ast interface discovery (InterfaceFinder)
-  mockgen_uber/            adapter: runs the uber-go/mock `mockgen` binary (MockGenerator)
+  mockgen_uber/            adapter: runs the uber-go/mock `mockgen` binary (MockGenerator), deletes stale mocks (MockPruner)
   mockgen_tui/             adapter: Bubble Tea prompts, selector and progress bar
   mockgen_cli/             adapter: flags, usage, controller, log reporter
   mockgen_host/            composition root: parses flags, builds the dig container, runs
@@ -51,7 +51,7 @@ port from a use case.
 - Non-interactive selection:
   - `-A` or `--all` to accept all interfaces
   - `-P` or `--skip-path-prompt` to skip per-interface path prompts
-  - `-E` or `--exclude` to skip source files or directories
+  - `-E` or `--exclude` to skip source files or directories, `--prune` to delete stale mocks
 
 ## Testing Instructions
 

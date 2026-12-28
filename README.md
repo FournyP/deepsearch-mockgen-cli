@@ -49,6 +49,7 @@ Options:
 -A, --all                Generate mocks for all interfaces without prompting
 -P, --skip-path-prompt   Skip per-interface mock path prompts and use defaults
 -E, --exclude <glob>     Skip matching source files or directories (repeatable)
+    --prune              Delete generated mocks whose interfaces no longer exist or are excluded
 ```
 
 With `-S`, `-O`, `-A` and `-P` no terminal is needed, so the CLI runs in CI and scripts.
@@ -62,6 +63,10 @@ The run fails when the search directory is missing or holds a Go file that doesn
 An `--exclude` glob without a slash matches any file or directory name (`-E '*.gen.go'`,
 `-E clients`); with a slash it matches the path relative to the search directory
 (`-E 'http_api/clients'`).
+
+`--prune` only deletes files written by `mockgen` from a source under the search directory, and
+only after every mock was generated. Run it from the same directory as the generation: `mockgen`
+records relative source paths.
 
 Interfaces are told apart by name and file: packages may reuse a name. When a file declares
 several interfaces, each gets its own mock file, unless their mock paths are the same.

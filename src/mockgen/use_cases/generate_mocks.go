@@ -23,6 +23,7 @@ type GenerateMocks struct {
 	mockPathBuilder     interfaces.MockPathBuilderInterface
 	mockBatchGenerator  interfaces.MockBatchGeneratorInterface
 	progressReporter    interfaces.ProgressReporterInterface
+	mockPruner          interfaces.MockPrunerInterface
 	mockgenReporter     interfaces.MockgenReporterInterface
 	generationSettings  *settings.GenerationSettings
 	interactionSettings *settings.InteractionSettings
@@ -35,6 +36,7 @@ func NewGenerateMocks(
 	mockPathBuilder interfaces.MockPathBuilderInterface,
 	mockBatchGenerator interfaces.MockBatchGeneratorInterface,
 	progressReporter interfaces.ProgressReporterInterface,
+	mockPruner interfaces.MockPrunerInterface,
 	mockgenReporter interfaces.MockgenReporterInterface,
 	generationSettings *settings.GenerationSettings,
 	interactionSettings *settings.InteractionSettings,
@@ -46,6 +48,7 @@ func NewGenerateMocks(
 		mockPathBuilder:     mockPathBuilder,
 		mockBatchGenerator:  mockBatchGenerator,
 		progressReporter:    progressReporter,
+		mockPruner:          mockPruner,
 		mockgenReporter:     mockgenReporter,
 		generationSettings:  generationSettings,
 		interactionSettings: interactionSettings,
@@ -73,9 +76,20 @@ func (u *GenerateMocks) Execute() error {
 	})
 	if len(mockable) == 0 {
 		u.mockgenReporter.NoInterfacesFound()
-		return nil
+	} else if err := u.selectAndGenerate(searchDir, outputDir, found, mockable); err != nil {
+		return err
 	}
 
+	if !u.generationSettings.Prune {
+		return nil
+	}
+	return u.prune(searchDir, outputDir, mockable)
+}
+
+func (u *GenerateMocks) selectAndGenerate(
+	searchDir, outputDir string,
+	found, mockable []models.InterfaceDeclaration,
+) error {
 	selected, err := u.selectInterfaces(mockable)
 	if err != nil {
 		return err
@@ -85,7 +99,6 @@ func (u *GenerateMocks) Execute() error {
 	if err != nil {
 		return err
 	}
-
 	return u.generate(targets)
 }
 
@@ -187,6 +200,15 @@ func (u *GenerateMocks) generate(targets []models.MockTarget) error {
 
 	if len(failures) > 0 {
 		return fmt.Errorf("%d of %d mocks failed:\n%s", len(failures), len(targets), strings.Join(failures, "\n"))
+	}
+	return nil
+}
+
+func (u *GenerateMocks) prune(searchDir, outputDir string, found []models.InterfaceDeclaration) error {
+	pruned, err := u.mockPruner.Prune(searchDir, outputDir, found)
+	u.mockgenReporter.MocksPruned(pruned)
+	if err != nil {
+		return fmt.Errorf("prune: %w", err)
 	}
 	return nil
 }
