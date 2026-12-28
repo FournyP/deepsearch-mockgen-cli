@@ -39,9 +39,7 @@ func (f *InterfaceFinder) Find(root string) ([]models.InterfaceDeclaration, erro
 			return nil
 		}
 
-		for _, name := range interfaceNames(file) {
-			found = append(found, models.InterfaceDeclaration{Name: name, SourcePath: path})
-		}
+		found = append(found, declaredInterfaces(file, path)...)
 		return nil
 	})
 	if err := errors.Join(append(parseErrs, err)...); err != nil {
@@ -62,8 +60,8 @@ func isSourceFile(name string) bool {
 	return strings.HasSuffix(name, ".go") && !strings.HasSuffix(name, "_test.go")
 }
 
-func interfaceNames(file *ast.File) []string {
-	var names []string
+func declaredInterfaces(file *ast.File, filePath string) []models.InterfaceDeclaration {
+	var declarations []models.InterfaceDeclaration
 	for _, decl := range file.Decls {
 		genDecl, ok := decl.(*ast.GenDecl)
 		if !ok {
@@ -74,10 +72,28 @@ func interfaceNames(file *ast.File) []string {
 			if !ok {
 				continue
 			}
-			if _, ok := typeSpec.Type.(*ast.InterfaceType); ok {
-				names = append(names, typeSpec.Name.Name)
+			if declared, ok := typeSpec.Type.(*ast.InterfaceType); ok {
+				declarations = append(declarations, models.InterfaceDeclaration{
+					Name:         typeSpec.Name.Name,
+					SourcePath:   filePath,
+					IsConstraint: isConstraint(declared),
+				})
 			}
 		}
 	}
-	return names
+	return declarations
+}
+
+func isConstraint(declared *ast.InterfaceType) bool {
+	for _, field := range declared.Methods.List {
+		switch embedded := field.Type.(type) {
+		case *ast.UnaryExpr, *ast.BinaryExpr:
+			return true
+		case *ast.Ident:
+			if len(field.Names) == 0 && embedded.Name == "comparable" {
+				return true
+			}
+		}
+	}
+	return false
 }

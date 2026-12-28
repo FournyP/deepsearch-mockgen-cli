@@ -287,6 +287,31 @@ func TestWhenGeneratingMocks(t *testing.T) {
 		})
 	})
 
+	t.Run("Given a source file declaring an interface and a type constraint", func(t *testing.T) {
+		t.Parallel()
+
+		t.Run("Should mock the interface and exclude the type constraint", func(t *testing.T) {
+			t.Parallel()
+
+			suite := WhenGeneratingMocksBeforeEach(
+				t,
+				settings.NewGenerationSettings("src", "out"),
+				settings.NewInteractionSettings(true, true),
+			)
+			suite.mockInterfaceFinder.EXPECT().Find("src").Return([]models.InterfaceDeclaration{
+				{Name: "Alpha", SourcePath: "src/a.go"},
+				{Name: "Key", SourcePath: "src/a.go", IsConstraint: true},
+			}, nil)
+			suite.expectDefaultPaths()
+			generated := suite.expectGeneration(nil)
+
+			require.NoError(t, suite.sut.Execute())
+			assert.Equal(t, []models.MockTarget{
+				{InterfaceName: "Alpha", SourcePath: "src/a.go", MockPath: "out/Alpha_mock.go", ExcludedInterfaces: []string{"Key"}},
+			}, *generated)
+		})
+	})
+
 	t.Run("Given an interactive selection", func(t *testing.T) {
 		t.Parallel()
 

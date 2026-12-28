@@ -4,4 +4,6 @@ package models
 type InterfaceDeclaration struct {
 	Name       string
 	SourcePath string
+	// IsConstraint marks an interface usable only as a type constraint, which has no value to mock.
+	IsConstraint bool
 }

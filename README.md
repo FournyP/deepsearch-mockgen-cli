@@ -58,6 +58,7 @@ The run fails when the search directory is missing or holds a Go file that doesn
 
 Interfaces are told apart by name and file: packages may reuse a name. When a file declares
 several interfaces, each gets its own mock file, unless their mock paths are the same.
+Interfaces that are only type constraints (`~int | ~string`, `comparable`) are skipped.
 
 Mocks are generated in parallel, one `mockgen` process per CPU at most. Interfaces
 whose mock paths are the same file are generated one after another. If they come from
