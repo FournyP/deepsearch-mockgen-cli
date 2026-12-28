@@ -1,3 +1,9 @@
+## [1.0.11](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.10...v1.0.11) (2026-12-28)
+
+### :bug: Bug Fixes
+
+* show the mockgen output when it fails ([#9](https://github.com/FournyP/deepsearch-mockgen-cli/issues/9)) ([c7c8106](https://github.com/FournyP/deepsearch-mockgen-cli/commit/c7c8106694568e20cc570d72e92b62ebcd8d1a2e))
+
 ## [1.0.10](https://github.com/FournyP/deepsearch-mockgen-cli/compare/v1.0.9...v1.0.10) (2026-12-28)
 
 ### :bug: Bug Fixes
